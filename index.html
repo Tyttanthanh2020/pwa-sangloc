@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PWA - Checklist Sàng khỏe Tâm thần - Trạm Y tế Tân Thanh</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    :root{--brand:#2563eb;--muted:#6b7280}
+    html,body{height:100%}
+    body{font-family:system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:#f8fafc;color:#0f172a;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+    header{background:var(--brand);color:white;padding:14px 16px}
+    .container{max-width:980px;margin:18px auto;background:white;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+    h1{font-size:20px;margin:0}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:12px}
+    .card{padding:12px;border-radius:8px;background:#ffffff}
+    label{display:block;margin:8px 0 4px;font-weight:600}
+    select,input[type=number],input[type=text],input[type=date]{width:100%;padding:12px;border:1px solid #e6eef8;border-radius:8px;font-size:15px;box-sizing:border-box}
+    .q{margin-bottom:6px}
+    button{background:var(--brand);color:white;border:none;padding:12px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:15px}
+    button.secondary{background:#10b981}
+    .result{background:#f1f5f9;padding:10px;border-radius:6px;margin-bottom:8px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{font-size:13px;color:var(--muted);text-align:center;padding:14px}
+    .form-scroll{max-height:68vh;overflow:auto;padding-right:6px;-webkit-overflow-scrolling:touch}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-block;padding:6px 8px;border-radius:8px;background:#eef2ff;color:#3730a3;font-weight:700}
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr; padding-bottom:8px}
+      .container{margin:10px}
+      header div{flex-direction:column;gap:6px}
+      h1{font-size:18px}
+      .card{padding:14px}
+      button{width:100%}
+      .actions{flex-direction:column}
+    }
+    select, input{min-height:44px}
+    #exportCard{box-shadow:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <h1>Checklist Sàng lọc Tâm thần — Trạm Y tế xã Tân Thanh</h1>
+      <div class="small">Liên hệ: Bs.Vũ Đình Kỷ - 0979396870</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card form-scroll" role="region" aria-label="Biểu mẫu bệnh nhân">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Thông tin bệnh nhân</strong>
+          <span class="badge"> AI.Bs Vũ Kỷ</span>
+        </div>
+
+        <div>
+          <label>Họ và tên</label>
+          <input id="name" type="text" placeholder="Nhập họ và tên" autocomplete="name">
+          <label>Tuổi</label>
+          <input id="age" type="number" min="0" inputmode="numeric" placeholder="Tuổi">
+          <label>Giới</label>
+          <select id="gender" aria-label="Giới tính"><option>Nam</option><option>Nữ</option><option>Khác</option></select>
+          <label>Nghề nghiệp</label>
+          <input id="job" type="text" placeholder="Nghề nghiệp">
+          <label>Địa chỉ</label>
+          <input id="address" type="text" placeholder="Số nhà, thôn/xóm, xã/ phường, huyện, tỉnh">
+          <label>Ngày khám</label>
+          <input id="date" type="date">
+        </div>
+
+        <hr>
+
+        <strong>PHQ-9 (0–3 mỗi câu)</strong>
+        <div id="phq9"></div>
+
+        <hr>
+        <strong>GAD-7 (0–3 mỗi câu)</strong>
+        <div id="gad7"></div>
+
+        <hr>
+        <strong>AUDIT (10 câu)</strong>
+        <div id="audit"></div>
+
+        <hr>
+        <strong>Nguy cơ tự tử (C-SSRS, 0/1 mỗi câu)</strong>
+        <div id="suicide"></div>
+
+      </div>
+
+      <div class="card" role="region" aria-label="Kết quả và hành động">
+        <strong>Kết quả & Kế hoạch chăm sóc</strong>
+        <div id="summary" class="result">Chưa có dữ liệu. Nhập điểm và nhấn <em>Phân tích</em>.</div>
+
+        <div class="actions">
+          <button id="analyze">Phân tích & Đề xuất</button>
+          <button id="download" class="secondary">Tải ảnh KQ (PNG)</button>
+          <button id="send" style="background:#ef4444">Gửi cho Trạm (Gmail)</button>
+        </div>
+
+        <hr>
+        <div class="small">Lưu ý: Ảnh sẽ được gửi về Gmail <strong>bsvuky@gmail.com</strong>. Google Apps Script cần được triển khai và URL dán vào file config.</div>
+      </div>
+    </div>
+
+    <div id="exportArea" style="margin-top:12px"></div>
+  </div>
+
+  <footer>
+    © Trạm Y tế xã Tân Thanh — Zalo OA: https://zalo.me/797527278919548195
+  </footer>
+
+  <script>
+  /* === Dữ liệu câu hỏi (giữ nguyên nội dung) === */
+  const phqLabels=[ 'Ít hứng thú hoặc vui vẻ khi làm việc','Cảm thấy buồn bã, chán nản, tuyệt vọng','Khó ngủ hoặc ngủ quá nhiều','Mệt mỏi, thiếu năng lượng','Ăn kém ngon hoặc ăn quá nhiều','Tự thấy mình thất bại hoặc làm phiền người khác','Khó tập trung vào công việc, học tập','Cử động hoặc nói chậm lại / bồn chồn không yên','Nghĩ rằng tốt hơn mình nên chết hoặc muốn tự gây tổn hại' ];
+  const gadLabels=[ 'Lo lắng, căng thẳng, bồn chồn','Không thể ngừng hoặc kiểm soát lo lắng','Lo nhiều về nhiều việc khác nhau','Khó thư giãn','Bồn chồn, khó ngồi yên','Dễ cáu gắt, khó chịu','Lo sợ sẽ có chuyện tồi tệ xảy ra' ];
+  const auditLabels=[ 'Bạn uống rượu bia bao lâu 1 lần?','Khi uống, thường uống bao nhiêu ly/đơn vị?','Có khi nào uống ≥6 ly trong 1 lần?','Trong 12 tháng qua, có khi nào bạn không thể dừng uống?','Có khi nào bạn bỏ lỡ công việc/hoạt động vì uống?','Có cần uống vào buổi sáng để tỉnh táo không?','Có cảm giác tội lỗi/hối tiếc sau khi uống?','Có khi nào không nhớ việc gì đã xảy ra vì uống?','Có bị thương tích do uống?','Người thân hoặc bác sĩ có từng khuyên bạn nên giảm uống?' ];
+  const suicideLabels=[ 'Có ý nghĩ muốn chết hoặc không muốn sống?','Có nghĩ đến việc tự làm hại bản thân?','Có lập kế hoạch tự tử cụ thể?','Có hành động hoặc chuẩn bị để tự tử?' ];
+
+  function makeSelect(opts){ const s=document.createElement('select'); for(const o of opts){const opt=document.createElement('option'); opt.value=o; opt.textContent=o; s.appendChild(opt);} return s; }
+
+  // Build forms
+  const phqDiv=document.getElementById('phq9'); phqLabels.forEach((q,i)=>{ const d=document.createElement('div'); d.className='q'; const l=document.createElement('label'); l.textContent=(i+1)+'. '+q; const sel=makeSelect(['0','1','2','3']); sel.id='phq-'+i; d.appendChild(l); d.appendChild(sel); phqDiv.appendChild(d); });
+  const gadDiv=document.getElementById('gad7'); gadLabels.forEach((q,i)=>{ const d=document.createElement('div'); d.className='q'; const l=document.createElement('label'); l.textContent=(i+1)+'. '+q; const sel=makeSelect(['0','1','2','3']); sel.id='gad-'+i; d.appendChild(l); d.appendChild(sel); gadDiv.appendChild(d); });
+  const auditDiv=document.getElementById('audit'); auditLabels.forEach((q,i)=>{ const d=document.createElement('div'); d.className='q'; const l=document.createElement('label'); l.textContent=(i+1)+'. '+q; const sel=makeSelect(['0','1','2','3','4']); sel.id='audit-'+i; d.appendChild(l); d.appendChild(sel); auditDiv.appendChild(d); });
+  const suicideDiv=document.getElementById('suicide'); suicideLabels.forEach((q,i)=>{ const d=document.createElement('div'); d.className='q'; const l=document.createElement('label'); l.textContent=(i+1)+'. '+q; const sel=makeSelect(['0','1']); sel.id='suicide-'+i; d.appendChild(l); d.appendChild(sel); suicideDiv.appendChild(d); });
+
+  // Analysis helpers
+  function sumPrefix(prefix,count){let s=0; for(let i=0;i<count;i++){s+=Number(document.getElementById(prefix+'-'+i).value);} return s}
+  function classifyPHQ(score){ if(score<=4) return 'Bình thường'; if(score<=9) return 'Trầm cảm nhẹ'; if(score<=14) return 'Trầm cảm vừa'; if(score<=19) return 'Trầm cảm nặng vừa'; return 'Trầm cảm nặng'; }
+  function actionPHQ(classif){ if(classif==='Bình thường') return 'Theo dõi định kỳ; khuyến khích lối sống lành mạnh.'; if(classif==='Trầm cảm nhẹ') return 'Tư vấn tâm lý ngắn; hoạt động xã hội; theo dõi 2-4 tuần.'; if(classif==='Trầm cảm vừa') return 'Tư vấn + hỗ trợ gia đình; hẹn tái khám 2 tuần; cân nhắc tham vấn chuyên khoa.'; if(classif==='Trầm cảm nặng vừa') return 'Theo dõi sát; liên hệ tuyến trên; cân nhắc điều trị thuốc theo hướng dẫn.'; return 'Chuyển tuyến tâm thần khẩn cấp; đánh giá nguy cơ tự tử.'; }
+  function classifyGAD(score){ if(score<=4) return 'Bình thường'; if(score<=9) return 'Lo âu nhẹ'; if(score<=14) return 'Lo âu vừa'; return 'Lo âu nặng'; }
+  function actionGAD(c){ if(c==='Bình thường') return 'Khuyến khích thư giãn, ngủ đủ.'; if(c==='Lo âu nhẹ') return 'Kỹ thuật thư giãn, theo dõi 2-4 tuần.'; if(c==='Lo âu vừa') return 'Tư vấn + hỗ trợ gia đình; cân nhắc điều trị.'; return 'Đánh giá khẩn cấp; phối hợp tuyến trên.' }
+  function classifyAUD(score){ if(score<=7) return 'Không nguy cơ'; if(score<=15) return 'Nguy cơ nhẹ'; if(score<=19) return 'Nguy cơ vừa'; return 'Nguy cơ nặng / nghiện'; }
+  function actionAUD(c){ if(c==='Không nguy cơ') return 'Giáo dục sức khỏe, duy trì thói quen tốt.'; if(c==='Nguy cơ nhẹ') return 'Tư vấn giảm uống, theo dõi 1-3 tháng.'; if(c==='Nguy cơ vừa') return 'Tư vấn chuyên sâu, lập kế hoạch giảm dần.'; return 'Chuyển tuyến cai nghiện/điều trị chuyên sâu.' }
+  function classifySuicide(score){ if(score===0) return 'Không nguy cơ'; if(score<=2) return 'Nguy cơ thấp'; if(score===3) return 'Nguy cơ vừa'; return 'Nguy cơ cao'; }
+  function actionSuicide(c){ if(c==='Không nguy cơ') return 'Theo dõi, tăng kết nối xã hội.'; if(c==='Nguy cơ thấp') return 'Tư vấn tâm lý, theo dõi hàng tuần, lập kế hoạch an toàn.'; if(c==='Nguy cơ vừa') return 'Giám sát tại nhà; tham vấn tuyến huyện; lập kế hoạch an toàn.'; return 'Chuyển tuyến ngay; giám sát 24/24; loại bỏ phương tiện nguy hiểm.' }
+
+  document.getElementById('analyze').addEventListener('click',()=>{
+    const phq=sumPrefix('phq',9), gad=sumPrefix('gad',7), audit=sumPrefix('audit',10), suicide=sumPrefix('suicide',4);
+    const phqClass=classifyPHQ(phq), gadClass=classifyGAD(gad), auditClass=classifyAUD(audit), suicideClass=classifySuicide(suicide);
+    const plan=[];
+    plan.push(`<strong>PHQ-9:</strong> ${phq} — <em>${phqClass}</em><div class="small">${actionPHQ(phqClass)}</div>`);
+    plan.push(`<strong>GAD-7:</strong> ${gad} — <em>${gadClass}</em><div class="small">${actionGAD(gadClass)}</div>`);
+    plan.push(`<strong>AUDIT:</strong> ${audit} — <em>${auditClass}</em><div class="small">${actionAUD(auditClass)}</div>`);
+    plan.push(`<strong>Nguy cơ tự tử (C-SSRS):</strong> ${suicide} — <em>${suicideClass}</em><div class="small">${actionSuicide(suicideClass)}</div>`);
+
+    let triage='Không chuyển tuyến.';
+    if(suicideClass==='Nguy cơ cao' || phqClass==='Trầm cảm nặng' || auditClass==='Nguy cơ nặng / nghiện' || gadClass==='Lo âu nặng') triage='Chuyển tuyến KHẨN (BV huyện/tỉnh, chuyên khoa tâm thần).';
+    else if(phqClass==='Trầm cảm nặng vừa' || suicideClass==='Nguy cơ vừa' || auditClass==='Nguy cơ vừa') triage='Tham vấn tuyến huyện; theo dõi chặt chẽ.';
+
+    const patientName=document.getElementById('name').value || '—';
+    const age=document.getElementById('age').value||'—';
+    const gender=document.getElementById('gender').value || '—';
+    const address=document.getElementById('address').value||'—';
+    const date=document.getElementById('date').value||new Date().toISOString().slice(0,10);
+    const patientMeta=`<div class="small">Họ tên: ${patientName}<br>Tuổi: ${age} · Giới: ${gender}<br>Địa chỉ: ${address}<br>Ngày: ${date}</div>`;
+
+    document.getElementById('summary').innerHTML = `${patientMeta}<hr>${plan.map(p=>'<div style="margin-bottom:8px">'+p+'</div>').join('')}<hr><div style="font-weight:700;color:#b91c1c">Tư vấn chuyển tuyến: ${triage}</div>`;
+
+    // Build export area with logo + dynamic QR
+    const zaloLink = 'https://zalo.me/797527278919548195';
+    // QuickChart QR API (supports CORS)
+    const qrUrl = 'https://quickchart.io/qr?text=' + encodeURIComponent(zaloLink) + '&size=160';
+    const logoPath = 'logo.png'; // place logo.png in same folder
+
+    const exportArea=document.getElementById('exportArea');
+    exportArea.innerHTML = `
+      <div id="exportCard" style="background:white;padding:16px;border-radius:8px;border:1px solid #e6eef8;max-width:720px;margin:0 auto">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img id="exportLogo" src="${logoPath}" alt="Logo" style="height:64px;width:auto">
+          <div>
+            <h3 style="margin:0">Phiếu kết quả sàng lọc tâm thần</h3>
+            <div style="font-size:12px;color:#6b7280;margin-top:4px">Trạm Y tế xã Tân Thanh</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:14px">${patientMeta}</div>
+        <div style="margin-top:8px">${plan.map(p=>'<div style="margin-bottom:6px">'+p+'</div>').join('')}</div>
+        <div style="margin-top:8px">Kết luận: <strong>${triage}</strong></div>
+        <hr style="margin:12px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="text-align:left;font-size:12px;color:#555">
+            © Trạm Y tế xã Tân Thanh<br>
+            Zalo OA: <a href="${zaloLink}" target="_blank" style="color:#2563eb;text-decoration:none">${zaloLink}</a>
+          </div>
+          <div style="text-align:right">
+            <!-- QR động (QuickChart) -->
+            <img id="exportQR" src="${qrUrl}" alt="QR Zalo OA" style="height:100px;display:block;margin-left:auto">
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#6b7280">In lúc: ${new Date().toLocaleString()}</div>
+      </div>
+    `;
+
+    // Preload images with crossOrigin for html2canvas
+    const logoImg = document.getElementById('exportLogo');
+    const qrImg = document.getElementById('exportQR');
+    logoImg.crossOrigin = 'anonymous';
+    qrImg.crossOrigin = 'anonymous';
+  });
+
+  // html2canvas loader
+  async function ensureHtml2Canvas(){ if(window.html2canvas) return; await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+
+  document.getElementById('download').addEventListener('click',async()=>{
+    const el=document.getElementById('exportCard'); if(!el){alert('Chưa có kết quả. Nhấn Phân tích trước.');return}
+    await ensureHtml2Canvas();
+    const scale = window.devicePixelRatio>1?window.devicePixelRatio:2;
+    const canvas = await html2canvas(el, { scale, useCORS:true, logging:false });
+    canvas.toBlob(function(blob){
+      const nameSafe=(document.getElementById('name').value||'').trim().replace(/\s+/g,'_')||'unknown';
+      const addrSafe=(document.getElementById('address').value||'').trim().replace(/[^\w\-_.]/g,'_')||'noaddr';
+      const ts=(new Date()).toISOString().slice(0,19).replace(/[:T]/g,'-');
+      const filename=`KQ_SangLoc_TamThan_${nameSafe}_${addrSafe}_${ts}.png`;
+      const a=document.createElement('a'); a.download=filename; a.href=URL.createObjectURL(blob); a.click(); URL.revokeObjectURL(a.href);
+    }, 'image/png');
+  });
+
+  // GAS endpoint (replace with your deployed Apps Script URL)
+  const GAS_ENDPOINT = "REPLACE_WITH_YOUR_GAS_URL";
+
+  document.getElementById('send').addEventListener('click', async () => {
+    const el = document.getElementById('exportCard');
+    if (!el) { alert('Chưa có kết quả. Nhấn "Phân tích" trước khi gửi.'); return; }
+    await ensureHtml2Canvas();
+    const canvas = await html2canvas(el, { scale: window.devicePixelRatio>1?window.devicePixelRatio:2, useCORS:true });
+    const imageBase64 = canvas.toDataURL('image/png');
+
+    const data = {
+      name: document.getElementById('name').value||'',
+      age: document.getElementById('age').value||'',
+      gender: document.getElementById('gender').value||'',
+      address: document.getElementById('address').value||'',
+      date: document.getElementById('date').value||new Date().toISOString().slice(0,10),
+      timestamp: new Date().toLocaleString(),
+      image: imageBase64,
+      summary: document.getElementById('summary').innerText||''
+    };
+
+    try { localStorage.setItem('last_report', JSON.stringify(data)); } catch(e){console.warn(e)}
+
+    if(!GAS_ENDPOINT || GAS_ENDPOINT.includes('REPLACE_WITH')){ console.log('Preview payload (no GAS_ENDPOINT):', data); alert('Chưa cấu hình GAS_ENDPOINT. Dữ liệu đã lưu cục bộ.'); return; }
+
+    try {
+      const res = await fetch(GAS_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+      const txt = await res.text();
+      alert('Phản hồi server: ' + txt);
+    } catch (err) {
+      console.error(err);
+      alert('Gửi thất bại: ' + err);
+    }
+  });
+
+  // register service worker
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').then(()=>console.log('SW registered')).catch((e)=>console.log('SW failed',e)) }
+  </script>
+</body>
+</html>

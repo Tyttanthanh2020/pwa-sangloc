@@ -1,0 +1,13 @@
+{
+  "name": "Checklist Sàng lọc Tâm thần - Trạm Y tế Tân Thanh",
+  "short_name": "Sàng lọc Tâm thần",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "description": "PHQ-9, GAD-7, AUDIT, C-SSRS - PWA cho trạm y tế",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
